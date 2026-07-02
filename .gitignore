@@ -4,3 +4,5 @@ Master_seminar_report_writing.pdf
 MS_report_Divyesh.pdf
 planner_stories_for_graph_drawings.pdf
 .pytest_cache
+scripts/__pycache__/*
+Master_Seminar_Presentation_Divyesh.pdf

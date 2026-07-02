@@ -104,6 +104,34 @@ def fig9_solved(df, path):
 
 def fig10_gap(df, path):
     _set_research_style()
+    ilp = df[(df.algo == "ILP") & (df.gap.notna())]
+    classes = _ordered_classes(ilp.cls.unique())
+    fig, axes = plt.subplots(2, 3, figsize=(10.8, 6.1), squeeze=False)
+    for ax, cls in zip(axes.flat, classes):
+        sub = ilp[ilp.cls == cls].sort_values("nE")
+        optimal = sub[sub.status == "optimal"]
+        nonoptimal = sub[sub.status != "optimal"]
+        if not nonoptimal.empty:
+            ax.scatter(nonoptimal.nE, 100 * nonoptimal.gap, marker="o", s=24,
+                       color="#7c3aed", edgecolor="white", linewidth=0.35, alpha=0.82,
+                       label="gap")
+        if not optimal.empty:
+            ax.scatter(optimal.nE, 100 * optimal.gap, marker="o", s=24,
+                       color="#16a34a", edgecolor="white", linewidth=0.35, alpha=0.9,
+                       label="optimal")
+        ax.set_title(cls)
+    for ax in axes.flat[len(classes):]:
+        ax.axis("off")
+    handles, labels = axes.flat[0].get_legend_handles_labels()
+    if handles:
+        fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False,
+                   bbox_to_anchor=(0.5, 1.02))
+    fig.supxlabel("Number of crossings"); fig.supylabel("ILP optimality gap [%]")
+    _save(fig, path)
+
+
+def fig10_gap_old(df, path):
+    _set_research_style()
     ilp = df[df.algo == "ILP"]
     classes = _ordered_classes(ilp.cls.unique())
     fig, axes = plt.subplots(2, 3, figsize=(10.8, 6.1), squeeze=False)

@@ -1,7 +1,7 @@
 """Benchmark instance loaders and small smoke-test generators.
 
-For report experiments, use ``benchmark("paper")`` or
-``benchmark("paper-small")``. These modes load the released companion
+For report experiments, use ``benchmark("paper")``, ``benchmark("paper-medium")``
+or ``benchmark("paper-small")``. These modes load the released companion
 benchmark for the paper:
 
 * geometric graph drawings: random and real graphs, converted to crossing
@@ -200,6 +200,60 @@ def _paper_small_files(class_name, files):
     raise ValueError(f"unknown paper benchmark class: {class_name}")
 
 
+def _paper_medium_files(class_name, files):
+    """Larger deterministic subset for extension experiments.
+
+    This scale is intended to sit between ``paper-small`` and the full paper
+    benchmark: it keeps all real-world drawings, includes more sizes and
+    repetitions for generated classes, and remains practical for local runs.
+    """
+    out = []
+    if class_name == "random":
+        wanted_n = {10, 20, 30, 40, 50}
+        wanted_d = {12, 16, 20, 24}
+        wanted_rep = {1, 2, 3}
+        for p in files:
+            _, _, n, d, rep = p.stem.split("_")
+            if int(n) in wanted_n and int(d) in wanted_d and int(rep) in wanted_rep:
+                out.append(p)
+        return out
+    if class_name == "real":
+        return files
+    if class_name == "caterpillars":
+        for p in files:
+            _, n, rep = p.stem.split("-")
+            if int(n) in {10, 20, 30, 40, 50} and int(rep) < 5:
+                out.append(p)
+        return out
+    if class_name == "trees":
+        by_n = {}
+        for p in files:
+            _, n, _ = p.stem.split("_")
+            by_n.setdefault(int(n), []).append(p)
+        for n in (10, 20, 30, 40, 50, 60, 70, 80):
+            out.extend(by_n.get(n, [])[:4])
+        return out
+    if class_name == "series-parallel":
+        wanted_n = {10, 20, 30, 40, 50, 60, 70}
+        wanted_d = {12, 14, 16}
+        wanted_rep = {1, 2, 3}
+        for p in files:
+            _, n, d, rep = p.stem.split("_")
+            if int(n) in wanted_n and int(d) in wanted_d and int(rep) in wanted_rep:
+                out.append(p)
+        return out
+    if class_name == "planar":
+        wanted_n = {10, 20, 30, 40, 50}
+        wanted_d = {12, 16, 20, 24}
+        wanted_rep = {1, 2, 3}
+        for p in files:
+            _, n, d, rep = p.stem.split("_")
+            if int(n) in wanted_n and int(d) in wanted_d and int(rep) in wanted_rep:
+                out.append(p)
+        return out
+    raise ValueError(f"unknown paper benchmark class: {class_name}")
+
+
 def paper_benchmark(scale="paper", root=PAPER_BENCHMARK_ROOT):
     """Yield instances from the released benchmark accompanying the paper.
 
@@ -209,7 +263,8 @@ def paper_benchmark(scale="paper", root=PAPER_BENCHMARK_ROOT):
     crossing graphs used in the paper's Crossing Graphs benchmark.
 
     scale='paper' yields the 637 instances described in the paper.
-    scale='paper-small' yields a deterministic subset of those exact files.
+    scale='paper-medium' yields a larger deterministic subset of those files.
+    scale='paper-small' yields a compact deterministic subset of those files.
     """
     root = Path(root)
     if not root.exists():
@@ -224,6 +279,8 @@ def paper_benchmark(scale="paper", root=PAPER_BENCHMARK_ROOT):
         files = _paper_files(cls, root)
         if scale == "paper-small":
             files = _paper_small_files(cls, files)
+        elif scale == "paper-medium":
+            files = _paper_medium_files(cls, files)
         for path in files:
             if cls in ("random", "real"):
                 X = _paper_geometric_crossing_graph(path)
@@ -239,7 +296,7 @@ def paper_benchmark(scale="paper", root=PAPER_BENCHMARK_ROOT):
 # --------------------------------------------------------------------------
 def benchmark(scale="demo"):
     """Yield (class_name, instance_id, X) where X is the crossing graph."""
-    if scale in ("paper", "paper-small"):
+    if scale in ("paper", "paper-medium", "paper-small"):
         yield from paper_benchmark(scale)
         return
 

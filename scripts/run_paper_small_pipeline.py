@@ -27,9 +27,10 @@ def run_step(args):
 def main():
     python = sys.executable
     run_step([python, "scripts/run_experiments.py", SCALE])
+    scale_key = SCALE.replace("-", "_")
     print("\nPipeline complete.")
     print(f"Results CSV: {ROOT / 'results' / f'results_{SCALE}.csv'}")
-    print(f"Evaluation assets: {ROOT / 'results' / 'evaluation_assets'}")
+    print(f"Evaluation assets: {ROOT / 'results' / f'evaluation_{scale_key}' / 'evaluation_assets'}")
 
 
 if __name__ == "__main__":

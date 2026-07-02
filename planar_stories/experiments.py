@@ -104,7 +104,7 @@ def run_instance(cls, iid, X, ilp_limit=900, h1a_limit=600, seed=0, ilp_max_nv=N
 
 
 def run_benchmark(instances, out_csv, ilp_limit=900, h1a_limit=600,
-                  verbose=True, log_path=None, resume=True):
+                  verbose=True, log_path=None, resume=True, ilp_max_nv=None):
     """Run instances and append results without overwriting existing CSV data.
 
     Results for an instance are buffered in memory and appended only after all
@@ -121,6 +121,8 @@ def run_benchmark(instances, out_csv, ilp_limit=900, h1a_limit=600,
     need_header = not out_path.exists() or out_path.stat().st_size == 0
 
     logger.info("CSV path: %s", out_path)
+    logger.info("ILP limit: %ss; AG-1a limit: %ss; ILP max |V(X)|: %s",
+                ilp_limit, h1a_limit, ilp_max_nv)
     logger.info("Resume enabled: %s; completed at start: %d/%d", resume, done_at_start, total)
 
     with out_path.open("a", newline="", encoding="utf-8") as fh:
@@ -148,7 +150,8 @@ def run_benchmark(instances, out_csv, ilp_limit=900, h1a_limit=600,
             logger.info(msg)
 
             try:
-                rows = run_instance(cls, iid, X, ilp_limit, h1a_limit)
+                rows = run_instance(cls, iid, X, ilp_limit, h1a_limit,
+                                    ilp_max_nv=ilp_max_nv)
             except Exception:  # noqa: BLE001
                 logger.exception("Fatal failure on instance %s/%s", cls, iid)
                 if verbose:
